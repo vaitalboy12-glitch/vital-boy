@@ -1,2 +1,20 @@
-# vital-boy
-An advanced, scalable, and professional web-based platform featuring a modern user interface, secure authentication, dynamic dashboard, intelligent inventory management, multi-user support, and fully integrated backend functionality. Built with clean, maintainable code, responsive design, and a focus on performance, security, and reliability
+<div align="center">
+<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
+</div>
+
+# Run and deploy your AI Studio app
+
+This contains everything you need to run your app locally.
+
+View your app in AI Studio: https://ai.studio/apps/de3df9aa-752b-46ef-a5fe-019f27c27145
+
+## Run Locally
+
+**Prerequisites:**  Node.js
+
+
+1. Install dependencies:
+   `npm install`
+2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
+3. Run the app:
+   `npm run dev`

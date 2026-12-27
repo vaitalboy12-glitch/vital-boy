@@ -1,0 +1,6 @@
+{
+  "name": "Vital Dental Care",
+  "description": "ভাইটাল ডেন্টাল কেয়ার | ফেনী ডেন্টাল ক্লিনিক — বড় মসজিদ মার্কেট (লিফটের ৪), ট্রাংক রোড, ফেনী। আধুনিক ও মানসম্মত দন্ত চিকিৎসার বিশ্বস্ত ঠিকানা।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

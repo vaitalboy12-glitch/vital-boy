@@ -1,0 +1,954 @@
+{
+  "entities": {
+    "Appointment": {
+      "title": "Appointment",
+      "description": "Patient appointment request submitted from the Vital Dental Care public website.",
+      "type": "object",
+      "properties": {
+        "refId": {
+          "type": "string",
+          "description": "Booking reference slip identifier.",
+          "pattern": "^VDC-[0-9]{4}-[0-9]{4}$",
+          "maxLength": 16
+        },
+        "patientName": {
+          "type": "string",
+          "description": "Full name of the patient.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "phone": {
+          "type": "string",
+          "description": "Bangladesh mobile number.",
+          "pattern": "^(?:\\+?88)?01[3-9][0-9]{8}$",
+          "minLength": 11,
+          "maxLength": 15
+        },
+        "treatmentTitle": {
+          "type": "string",
+          "description": "Requested dental treatment title.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "doctorId": {
+          "type": "string",
+          "description": "Optional preferred doctor document ID.",
+          "maxLength": 128
+        },
+        "doctorName": {
+          "type": "string",
+          "description": "Optional preferred or assigned doctor name.",
+          "maxLength": 100
+        },
+        "preferredDate": {
+          "type": "string",
+          "description": "Preferred visit date in YYYY-MM-DD format.",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "maxLength": 10
+        },
+        "slotId": {
+          "type": "string",
+          "description": "Preferred visiting window.",
+          "enum": ["morning", "afternoon", "evening"]
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional patient symptoms or notes.",
+          "maxLength": 600
+        },
+        "status": {
+          "type": "string",
+          "description": "Current appointment workflow status.",
+          "enum": ["pending", "confirmed", "rescheduled", "completed", "cancelled", "no-show"]
+        },
+        "timeSlot": {
+          "type": "string",
+          "description": "Specific appointment time slot label (e.g. 10:00 AM).",
+          "maxLength": 24
+        },
+        "age": {
+          "type": "string",
+          "description": "Optional patient age.",
+          "maxLength": 16
+        },
+        "gender": {
+          "type": "string",
+          "description": "Optional patient gender.",
+          "enum": ["male", "female", "other"]
+        },
+        "doctorNotes": {
+          "type": "string",
+          "description": "Doctor consultation note or recommendation (staff/assigned doctor only).",
+          "maxLength": 800
+        },
+        "cancelReason": {
+          "type": "string",
+          "description": "Optional reason for cancellation.",
+          "maxLength": 300
+        },
+        "rescheduleRequest": {
+          "type": "string",
+          "description": "Optional reschedule request or updated time note.",
+          "maxLength": 300
+        },
+        "patientUid": {
+          "type": "string",
+          "description": "Optional authenticated patient UID for private My Appointments access.",
+          "maxLength": 128
+        },
+        "staffNotes": {
+          "type": "string",
+          "description": "Internal clinic remarks visible only to authorized staff.",
+          "maxLength": 600
+        },
+        "bookingFee": { "type": "number", "description": "Configured appointment booking fee in BDT." },
+        "estimatedTreatmentCost": { "type": "number", "description": "Estimated total treatment cost separate from booking fee." },
+        "bookingSource": { "type": "string", "enum": ["ONLINE", "EMPLOYEE", "WALK-IN"] },
+        "patientIdCode": { "type": "string", "maxLength": 32 },
+        "linkedBillMemoId": { "type": "string", "maxLength": 128 },
+        "linkedBillNumber": { "type": "string", "maxLength": 40 },
+        "nextPaymentDate": { "type": "string", "maxLength": 10 },
+        "paidAmount": { "type": "number", "description": "Verified paid amount in BDT (0 on public create)." },
+        "dueAmount": { "type": "number", "description": "Remaining due amount in BDT." },
+        "paymentMethod": { "type": "string", "maxLength": 60 },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["unpaid", "paid", "partially-paid", "pending-verification", "refunded"]
+        },
+        "paymentTrxId": { "type": "string", "maxLength": 100 },
+        "paymentSenderPhone": { "type": "string", "maxLength": 24 },
+        "paymentNote": { "type": "string", "maxLength": 300 },
+        "paymentVerifiedBy": { "type": "string", "maxLength": 160 },
+        "paymentVerifiedAt": { "type": "string", "format": "date-time" },
+        "linkedMemoNumber": { "type": "string", "maxLength": 40 },
+        "linkedCashTxnId": { "type": "string", "maxLength": 40 },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the request was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest update."
+        }
+      },
+      "required": [
+        "refId",
+        "patientName",
+        "phone",
+        "treatmentTitle",
+        "preferredDate",
+        "slotId",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AppointmentSlot": {
+      "title": "AppointmentSlot",
+      "description": "Non-PII atomic slot reservation lock preventing double booking for a doctor, date, and time slot.",
+      "type": "object",
+      "properties": {
+        "doctorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "maxLength": 10 },
+        "timeSlot": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "slotId": { "type": "string", "enum": ["morning", "afternoon", "evening"] },
+        "status": { "type": "string", "enum": ["booked", "open", "blocked"] },
+        "refId": { "type": "string", "maxLength": 16 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["doctorId", "date", "timeSlot", "slotId", "status", "refId", "createdAt"]
+    },
+    "AppointmentLookup": {
+      "title": "AppointmentLookup",
+      "description": "Privacy-safe appointment status lookup record keyed by SHA-256 hash of refId:normalizedPhone. Never listable.",
+      "type": "object",
+      "properties": {
+        "refId": { "type": "string", "pattern": "^VDC-[0-9]{4}-[0-9]{4}$", "maxLength": 16 },
+        "doctorName": { "type": "string", "maxLength": 100 },
+        "treatmentTitle": { "type": "string", "maxLength": 120 },
+        "preferredDate": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "maxLength": 10 },
+        "slotId": { "type": "string", "enum": ["morning", "afternoon", "evening"] },
+        "timeSlot": { "type": "string", "maxLength": 24 },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "rescheduled", "completed", "cancelled", "no-show"] },
+        "rescheduleNote": { "type": "string", "maxLength": 300 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["refId", "preferredDate", "slotId", "status", "updatedAt"]
+    },
+    "DoctorSchedule": {
+      "title": "DoctorSchedule",
+      "description": "Doctor availability configuration controlling working days, hours, breaks, slot duration, daily limit, holidays, and closures.",
+      "type": "object",
+      "properties": {
+        "doctorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "workingDays": { "type": "array", "items": { "type": "number" } },
+        "startTime": { "type": "string", "maxLength": 10 },
+        "endTime": { "type": "string", "maxLength": 10 },
+        "breakStart": { "type": "string", "maxLength": 10 },
+        "breakEnd": { "type": "string", "maxLength": 10 },
+        "slotDurationMinutes": { "type": "number" },
+        "maxDailyAppointments": { "type": "number" },
+        "holidays": { "type": "array", "items": { "type": "string" } },
+        "emergencyClosed": { "type": "boolean" },
+        "closureNote": { "type": "string", "maxLength": 240 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["doctorId", "workingDays", "startTime", "endTime", "slotDurationMinutes", "maxDailyAppointments", "emergencyClosed", "updatedAt"]
+    },
+    "ClinicalNote": {
+      "title": "ClinicalNote",
+      "description": "Private clinical note authored by the assigned doctor or admin.",
+      "type": "object",
+      "properties": {
+        "appointmentId": { "type": "string", "maxLength": 128 },
+        "patientKey": { "type": "string", "maxLength": 64 },
+        "patientName": { "type": "string", "maxLength": 100 },
+        "doctorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "doctorName": { "type": "string", "maxLength": 100 },
+        "note": { "type": "string", "minLength": 1, "maxLength": 1200 },
+        "recommendation": { "type": "string", "maxLength": 800 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["patientKey", "doctorId", "note", "createdAt", "updatedAt"]
+    },
+    "PatientRecord": {
+      "title": "PatientRecord",
+      "description": "Clinic-managed patient directory record keyed by normalized mobile number.",
+      "type": "object",
+      "properties": {
+        "patientName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "phone": { "type": "string", "minLength": 11, "maxLength": 15 },
+        "patientIdCode": { "type": "string", "maxLength": 24 },
+        "age": { "type": "string", "maxLength": 16 },
+        "gender": { "type": "string", "enum": ["male", "female", "other"] },
+        "address": { "type": "string", "maxLength": 240 },
+        "assignedDoctorIds": { "type": "array", "items": { "type": "string" } },
+        "totalVisits": { "type": "number" },
+        "lastVisitDate": { "type": "string", "maxLength": 10 },
+        "lastStatus": { "type": "string", "enum": ["pending", "confirmed", "rescheduled", "completed", "cancelled", "no-show"] },
+        "notes": { "type": "string", "maxLength": 600 },
+        "isArchived": { "type": "boolean" },
+        "archivedAt": { "type": "string", "format": "date-time" },
+        "archivedBy": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["patientName", "phone", "assignedDoctorIds", "totalVisits", "updatedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "In-app clinic alert scoped to Admin, Staff, or a specific Doctor.",
+      "type": "object",
+      "properties": {
+        "recipientRole": { "type": "string", "enum": ["admin", "doctor", "employee", "staff"] },
+        "recipientDoctorId": { "type": "string", "maxLength": 128 },
+        "type": { "type": "string", "enum": ["new_booking", "confirmed", "rescheduled", "cancelled", "completed", "no-show", "status_update"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "refId": { "type": "string", "maxLength": 16 },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientRole", "type", "title", "message", "isRead", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable activity and security audit log readable only by Admin.",
+      "type": "object",
+      "properties": {
+        "actorEmail": { "type": "string", "maxLength": 160 },
+        "actorRole": { "type": "string", "enum": ["admin", "doctor", "employee", "staff"] },
+        "action": { "type": "string", "maxLength": 80 },
+        "targetType": { "type": "string", "maxLength": 60 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorEmail", "actorRole", "action", "targetType", "targetId", "summary", "createdAt"]
+    },
+    "ClinicSetting": {
+      "title": "ClinicSetting",
+      "description": "Publicly readable clinic announcement and operating schedule settings managed by Admin.",
+      "type": "object",
+      "properties": {
+        "announcementBn": { "type": "string", "maxLength": 300 },
+        "announcementEn": { "type": "string", "maxLength": 300 },
+        "announcementActive": { "type": "boolean" },
+        "openingHoursBn": { "type": "string", "maxLength": 200 },
+        "openingHoursEn": { "type": "string", "maxLength": 200 },
+        "emergencyNoticeBn": { "type": "string", "maxLength": 240 },
+        "emergencyNoticeEn": { "type": "string", "maxLength": 240 },
+        "bookingFeeBdt": { "type": "number" },
+        "bkashNumber": { "type": "string", "maxLength": 30 },
+        "nagadNumber": { "type": "string", "maxLength": 30 },
+        "rocketNumber": { "type": "string", "maxLength": 30 },
+        "bankAccountInfo": { "type": "string", "maxLength": 300 },
+        "onlinePaymentInstructionsBn": { "type": "string", "maxLength": 500 },
+        "onlinePaymentInstructionsEn": { "type": "string", "maxLength": 500 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["updatedAt"]
+    },
+    "PatientNote": {
+      "title": "PatientNote",
+      "description": "Private self-recorded dental history note owned by a signed-in patient.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "details": { "type": "string", "maxLength": 800 },
+        "recordDate": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "maxLength": 10 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "title", "recordDate", "createdAt"]
+    },
+    "Doctor": {
+      "title": "Doctor",
+      "description": "Bilingual doctor profile displayed on the Vital Dental Care website and editable by staff.",
+      "type": "object",
+      "properties": {
+        "nameEn": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "nameBn": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "roleEn": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "roleBn": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "qualifications": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "registrationNote": { "type": "string", "maxLength": 80 },
+        "scheduleEn": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "scheduleBn": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "specialtiesEn": { "type": "string", "maxLength": 240 },
+        "specialtiesBn": { "type": "string", "maxLength": 280 },
+        "specialty": { "type": "string", "maxLength": 100 },
+        "phone": { "type": "string", "maxLength": 20 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "imageUrl": { "type": "string", "maxLength": 400 },
+        "sortOrder": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["active", "inactive", "released"] },
+        "releasedAt": { "type": "string", "format": "date-time" },
+        "releasedBy": { "type": "string", "maxLength": 160 },
+        "releaseReason": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "nameEn",
+        "nameBn",
+        "roleEn",
+        "roleBn",
+        "qualifications",
+        "scheduleEn",
+        "scheduleBn",
+        "sortOrder",
+        "isActive",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FeeItem": {
+      "title": "FeeItem",
+      "description": "Treatment cost entry displayed in the public Treatment Cost page and editable by staff.",
+      "type": "object",
+      "properties": {
+        "serviceEn": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "serviceBn": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "category": {
+          "type": "string",
+          "enum": ["preventive", "restorative", "cosmetic", "surgery", "orthodontics", "endodontics", "prosthodontics", "implant", "periodontal", "pediatric"]
+        },
+        "feeRangeBdt": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "startingPriceBdt": { "type": "string", "maxLength": 40 },
+        "minPriceBdt": { "type": "number" },
+        "maxPriceBdt": { "type": "number" },
+        "pricePlus": { "type": "boolean" },
+        "unitBased": { "type": "boolean" },
+        "approvalStatus": { "type": "string", "enum": ["pending", "approved"] },
+        "effectiveDate": { "type": "string", "maxLength": 20 },
+        "imageUrl": { "type": "string", "maxLength": 400 },
+        "descriptionEn": { "type": "string", "maxLength": 400 },
+        "descriptionBn": { "type": "string", "maxLength": 450 },
+        "visitNoteEn": { "type": "string", "maxLength": 160 },
+        "visitNoteBn": { "type": "string", "maxLength": 180 },
+        "includedEn": { "type": "string", "maxLength": 240 },
+        "includedBn": { "type": "string", "maxLength": 260 },
+        "additionalChargesNote": { "type": "string", "maxLength": 200 },
+        "discountNote": { "type": "string", "maxLength": 120 },
+        "contactForPrice": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "serviceEn",
+        "serviceBn",
+        "category",
+        "feeRangeBdt",
+        "sortOrder",
+        "isActive",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DentalInstrument": {
+      "title": "DentalInstrument",
+      "description": "Dental instrument catalog item managed by clinic staff.",
+      "type": "object",
+      "properties": {
+        "nameEn": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "nameBn": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "category": { "type": "string", "maxLength": 40 },
+        "shortDescEn": { "type": "string", "maxLength": 400 },
+        "shortDescBn": { "type": "string", "maxLength": 450 },
+        "mainUseEn": { "type": "string", "maxLength": 300 },
+        "mainUseBn": { "type": "string", "maxLength": 340 },
+        "specs": { "type": "string", "maxLength": 240 },
+        "relatedTreatment": { "type": "string", "maxLength": 120 },
+        "availability": { "type": "string", "enum": ["in-clinic", "on-request", "unavailable"] },
+        "imageUrl": { "type": "string", "maxLength": 400 },
+        "extraImageUrls": { "type": "array", "items": { "type": "string" } },
+        "itemCode": { "type": "string", "maxLength": 80 },
+        "manufacturer": { "type": "string", "maxLength": 120 },
+        "quantity": { "type": "number" },
+        "storageLocation": { "type": "string", "maxLength": 160 },
+        "purchaseInfo": { "type": "string", "maxLength": 240 },
+        "condition": { "type": "string", "enum": ["new", "good", "fair", "maintenance", "retired"] },
+        "maintenanceInfo": { "type": "string", "maxLength": 300 },
+        "linkedInventoryId": { "type": "string", "maxLength": 128 },
+        "sortOrder": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "isArchived": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["nameEn", "nameBn", "category", "availability", "sortOrder", "isActive", "createdAt", "updatedAt"]
+    },
+    "DentalMedicine": {
+      "title": "DentalMedicine",
+      "description": "Educational dental medicine directory record managed by authorized clinic staff.",
+      "type": "object",
+      "properties": {
+        "genericName": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "brandName": { "type": "string", "maxLength": 120 },
+        "category": { "type": "string", "maxLength": 60 },
+        "customCategory": { "type": "string", "maxLength": 80 },
+        "generalUseEn": { "type": "string", "maxLength": 400 },
+        "generalUseBn": { "type": "string", "maxLength": 450 },
+        "description": { "type": "string", "maxLength": 600 },
+        "manufacturer": { "type": "string", "maxLength": 120 },
+        "strengthForm": { "type": "string", "maxLength": 120 },
+        "dosageForm": { "type": "string", "maxLength": 100 },
+        "storageInstructions": { "type": "string", "maxLength": 240 },
+        "expiryInfo": { "type": "string", "maxLength": 120 },
+        "warningsEn": { "type": "string", "maxLength": 400 },
+        "warningsBn": { "type": "string", "maxLength": 450 },
+        "requiresPrescription": { "type": "boolean" },
+        "imageUrl": { "type": "string", "maxLength": 400 },
+        "isActive": { "type": "boolean" },
+        "isArchived": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["genericName", "category", "requiresPrescription", "isActive", "createdAt", "updatedAt"]
+    },
+    "TreatmentItem": {
+      "title": "TreatmentItem",
+      "description": "Detailed dental treatment entry manageable by clinic staff.",
+      "type": "object",
+      "properties": {
+        "titleEn": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "titleBn": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "category": { "type": "string", "maxLength": 50 },
+        "descriptionEn": { "type": "string", "maxLength": 600 },
+        "descriptionBn": { "type": "string", "maxLength": 700 },
+        "processEn": { "type": "string", "maxLength": 500 },
+        "processBn": { "type": "string", "maxLength": 550 },
+        "benefitsEn": { "type": "string", "maxLength": 400 },
+        "benefitsBn": { "type": "string", "maxLength": 450 },
+        "durationNote": { "type": "string", "maxLength": 100 },
+        "aftercareEn": { "type": "string", "maxLength": 400 },
+        "aftercareBn": { "type": "string", "maxLength": 450 },
+        "imageUrl": { "type": "string", "maxLength": 400 },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["titleEn", "titleBn", "category", "isActive", "createdAt", "updatedAt"]
+    },
+    "GalleryItem": {
+      "title": "GalleryItem",
+      "description": "Categorized clinic gallery photo entry managed by clinic staff.",
+      "type": "object",
+      "properties": {
+        "titleEn": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "titleBn": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "category": { "type": "string", "enum": ["interior", "equipment", "procedures", "technology", "before-after"] },
+        "imageUrl": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "captionEn": { "type": "string", "maxLength": 300 },
+        "captionBn": { "type": "string", "maxLength": 340 },
+        "consentVerified": { "type": "boolean" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["titleEn", "titleBn", "category", "imageUrl", "isActive", "createdAt"]
+    },
+    "ImageAsset": {
+      "title": "ImageAsset",
+      "description": "Structured unique image database record managed by authorized clinic staff.",
+      "type": "object",
+      "properties": {
+        "imageUrl": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "titleEn": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "titleBn": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "relatedPage": { "type": "string", "maxLength": 120 },
+        "category": { "type": "string", "enum": ["clinic", "hero", "instrument", "treatment", "medicine", "technology", "doctor", "gallery"] },
+        "altText": { "type": "string", "maxLength": 240 },
+        "description": { "type": "string", "maxLength": 400 },
+        "aspectRatio": { "type": "string", "enum": ["16:9", "4:3", "1:1", "3:4"] },
+        "sourceType": { "type": "string", "enum": ["studio-photo", "clinic-upload", "illustration"] },
+        "assignedTo": { "type": "string", "maxLength": 160 },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["imageUrl", "titleEn", "titleBn", "category", "isActive", "createdAt", "updatedAt"]
+    },
+    "StaffRole": {
+      "title": "StaffRole",
+      "description": "Role assignment controlling access to the Vital Dental Care admin, employee/staff, and doctor portals.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "displayName": { "type": "string", "maxLength": 100 },
+        "role": { "type": "string", "enum": ["admin", "doctor", "employee", "staff"] },
+        "doctorId": { "type": "string", "maxLength": 128 },
+        "phone": { "type": "string", "maxLength": 20 },
+        "professionalId": { "type": "string", "maxLength": 80 },
+        "department": { "type": "string", "maxLength": 80 },
+        "isActive": { "type": "boolean" },
+        "verifiedAt": { "type": "string", "format": "date-time" },
+        "approvedBy": { "type": "string", "maxLength": 160 },
+        "addedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "addedAt"]
+    },
+    "AccountVerification": {
+      "title": "AccountVerification",
+      "description": "Identity verification and account approval request submitted by verified users for Admin review.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 10, "maxLength": 20 },
+        "requestedRole": { "type": "string", "enum": ["doctor", "employee"] },
+        "professionalId": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "department": { "type": "string", "maxLength": 120 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "reviewNotes": { "type": "string", "maxLength": 400 },
+        "reviewedBy": { "type": "string", "maxLength": 160 },
+        "reviewedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "uid", "fullName", "phone", "requestedRole", "professionalId", "status", "createdAt", "updatedAt"]
+    },
+    "RolePermission": {
+      "title": "RolePermission",
+      "description": "Admin-managed role permission flags controlling operational boundaries.",
+      "type": "object",
+      "properties": {
+        "employeeCanUpdateStock": { "type": "boolean" },
+        "employeeCanManageBilling": { "type": "boolean" },
+        "employeeCanRegisterWalkIn": { "type": "boolean" },
+        "employeeCanViewInventoryPrices": { "type": "boolean" },
+        "employeeCanManageMemos": { "type": "boolean" },
+        "doctorCanEditFinalizedRxWithReason": { "type": "boolean" },
+        "updatedBy": { "type": "string", "maxLength": 160 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["employeeCanUpdateStock", "employeeCanManageBilling", "employeeCanRegisterWalkIn", "employeeCanViewInventoryPrices", "doctorCanEditFinalizedRxWithReason", "updatedAt"]
+    },
+    "PrescriptionRevision": {
+      "title": "PrescriptionRevision",
+      "description": "Append-only audit trail snapshot captured before modifying a finalized prescription.",
+      "type": "object",
+      "properties": {
+        "rxId": { "type": "string", "maxLength": 24 },
+        "editedByEmail": { "type": "string", "maxLength": 160 },
+        "editedByRole": { "type": "string", "enum": ["admin", "doctor", "employee", "staff"] },
+        "editReason": { "type": "string", "minLength": 3, "maxLength": 300 },
+        "diagnosis": { "type": "string", "maxLength": 600 },
+        "treatmentPlan": { "type": "string", "maxLength": 800 },
+        "items": { "type": "array" },
+        "specialInstructions": { "type": "string", "maxLength": 800 },
+        "editedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["rxId", "editedByEmail", "editedByRole", "editReason", "items", "editedAt"]
+    },
+    "DynamicOption": {
+      "title": "DynamicOption",
+      "description": "Admin-managed dynamic dropdown options and custom inventory field definitions.",
+      "type": "object",
+      "properties": {
+        "group": {
+          "type": "string",
+          "enum": [
+            "inventoryCategories", "medicineNames", "dentalMaterials", "productBrands",
+            "units", "serviceNames", "treatmentNames", "paymentMethods",
+            "expenseCategories", "appointmentTypes", "prescriptionInstructions", "customFields"
+          ]
+        },
+        "value": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "labelEn": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "labelBn": { "type": "string", "maxLength": 160 },
+        "meta": { "type": "string", "maxLength": 160 },
+        "sortOrder": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["group", "value", "labelEn", "sortOrder", "isActive", "createdAt", "updatedAt"]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Clinic operating expense records strictly visible and manageable by Admin.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "amount": { "type": "number" },
+        "expenseDate": { "type": "string", "maxLength": 10 },
+        "paymentMethod": { "type": "string", "maxLength": 40 },
+        "vendor": { "type": "string", "maxLength": 120 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "createdByEmail": { "type": "string", "maxLength": 160 },
+        "addedByName": { "type": "string", "maxLength": 120 },
+        "approvedByEmail": { "type": "string", "maxLength": 160 },
+        "approvedByName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "amount", "expenseDate", "paymentMethod", "createdByEmail", "createdAt"]
+    },
+    "Memo": {
+      "title": "Memo",
+      "description": "Sequential numbered clinic memo with RBAC protection separating confidential clinical memos from employee operational memos.",
+      "type": "object",
+      "properties": {
+        "memoNumber": { "type": "string", "pattern": "^VDC-MEMO-[0-9]{4,8}$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "category": {
+          "type": "string",
+          "enum": [
+            "general", "patient", "doctor", "employee", "inventory",
+            "medicine-purchase", "instrument-purchase", "payment", "expense",
+            "receipt", "booking", "cash-memo", "appointment", "treatment", "administrative", "custom"
+          ]
+        },
+        "memoDate": { "type": "string", "maxLength": 10 },
+        "memoTime": { "type": "string", "maxLength": 16 },
+        "createdByEmail": { "type": "string", "maxLength": 160 },
+        "createdByName": { "type": "string", "maxLength": 120 },
+        "createdByRole": { "type": "string", "enum": ["admin", "doctor", "employee", "staff"] },
+        "recipient": { "type": "string", "maxLength": 140 },
+        "customerPhone": { "type": "string", "maxLength": 24 },
+        "description": { "type": "string", "maxLength": 4000 },
+        "items": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "discount": { "type": "number" },
+        "amount": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "dueAmount": { "type": "number" },
+        "paymentMethod": { "type": "string", "maxLength": 60 },
+        "paymentStatus": { "type": "string", "enum": ["na", "unpaid", "partially-paid", "paid", "approved", "pending", "refunded"] },
+        "authorizedBy": { "type": "string", "maxLength": 120 },
+        "customFields": { "type": "array" },
+        "linkedCashTxnId": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["draft", "active", "archived"] },
+        "isConfidentialClinical": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["memoNumber", "title", "category", "memoDate", "createdByEmail", "createdByName", "createdByRole", "recipient", "description", "status", "createdAt", "updatedAt"]
+    },
+    "CashbookEntry": {
+      "title": "CashbookEntry",
+      "description": "Immutable append-only financial cashbook ledger entry with unique VDC-CSH-XXXX numbering and idempotent sourceKey.",
+      "type": "object",
+      "properties": {
+        "txnNumber": { "type": "string", "pattern": "^VDC-CSH-[0-9]{4,8}$" },
+        "txnDate": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "txnTime": { "type": "string", "maxLength": 16 },
+        "direction": { "type": "string", "enum": ["in", "out"] },
+        "txnType": {
+          "type": "string",
+          "enum": [
+            "opening-balance", "cash-in", "cash-out", "patient-payment",
+            "booking-payment", "treatment-payment", "medicine-purchase",
+            "instrument-purchase", "office-expense", "employee-payment",
+            "refund", "other-income", "custom"
+          ]
+        },
+        "customTypeLabel": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 300 },
+        "relatedPatientKey": { "type": "string", "maxLength": 64 },
+        "relatedPatientName": { "type": "string", "maxLength": 120 },
+        "relatedBookingRef": { "type": "string", "maxLength": 40 },
+        "relatedMemoNumber": { "type": "string", "maxLength": 40 },
+        "relatedInvoiceNumber": { "type": "string", "maxLength": 40 },
+        "paymentMethod": { "type": "string", "maxLength": 60 },
+        "paymentRef": { "type": "string", "maxLength": 100 },
+        "amount": { "type": "number" },
+        "recordedByEmail": { "type": "string", "maxLength": 160 },
+        "recordedByName": { "type": "string", "maxLength": 120 },
+        "recordedByRole": { "type": "string", "enum": ["admin", "doctor", "employee", "staff"] },
+        "notes": { "type": "string", "maxLength": 600 },
+        "sourceKey": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["txnNumber", "txnDate", "txnTime", "direction", "txnType", "description", "paymentMethod", "amount", "recordedByEmail", "recordedByName", "recordedByRole", "sourceKey", "createdAt"]
+    },
+    "Counter": {
+      "title": "Counter",
+      "description": "Monotonic transaction counter ensuring duplicate-free sequential memo and cashbook numbering.",
+      "type": "object",
+      "properties": {
+        "lastNumber": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["lastNumber", "updatedAt"]
+    },
+    "PaymentRecord": {
+      "title": "PaymentRecord",
+      "description": "Hospital-standard payment submission and Admin confirmation record ensuring unconfirmed payments never count as received cash.",
+      "type": "object",
+      "properties": {
+        "paymentId": { "type": "string", "pattern": "^PAY-[0-9]{4}-[0-9]{4,8}$", "maxLength": 24 },
+        "sourceKey": { "type": "string", "maxLength": 120 },
+        "receiptNumber": { "type": "string", "maxLength": 32 },
+        "patientKey": { "type": "string", "maxLength": 64 },
+        "patientIdCode": { "type": "string", "maxLength": 32 },
+        "patientName": { "type": "string", "maxLength": 120 },
+        "patientPhone": { "type": "string", "maxLength": 24 },
+        "doctorId": { "type": "string", "maxLength": 128 },
+        "doctorName": { "type": "string", "maxLength": 120 },
+        "memoId": { "type": "string", "maxLength": 128 },
+        "memoNumber": { "type": "string", "maxLength": 40 },
+        "invoiceId": { "type": "string", "maxLength": 128 },
+        "invoiceNumber": { "type": "string", "maxLength": 40 },
+        "bookingRefId": { "type": "string", "maxLength": 40 },
+        "treatmentTitle": { "type": "string", "maxLength": 160 },
+        "chargeAmount": { "type": "number" },
+        "discount": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "amount": { "type": "number" },
+        "paymentMethod": { "type": "string", "maxLength": 60 },
+        "trxRef": { "type": "string", "maxLength": 100 },
+        "senderPhone": { "type": "string", "maxLength": 24 },
+        "paymentDate": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "maxLength": 10 },
+        "paymentTime": { "type": "string", "maxLength": 16 },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "awaiting-confirmation", "confirmed", "partially-paid", "failed", "rejected", "refunded"]
+        },
+        "submittedByEmail": { "type": "string", "maxLength": 160 },
+        "submittedByName": { "type": "string", "maxLength": 120 },
+        "submittedByRole": { "type": "string", "enum": ["admin", "doctor", "employee", "staff"] },
+        "accountId": { "type": "string", "enum": ["clinic-cash", "bkash", "nagad", "rocket", "bank", "card", "other"] },
+        "visitId": { "type": "string", "maxLength": 40 },
+        "visitSource": { "type": "string", "enum": ["WALK-IN", "ONLINE"] },
+        "billNumber": { "type": "string", "maxLength": 40 },
+        "paymentStage": { "type": "string", "enum": ["booking-fee", "full", "partial", "advance", "installment", "due-settlement"] },
+        "isImmediateCashConfirm": { "type": "boolean" },
+        "confirmedByEmail": { "type": "string", "maxLength": 160 },
+        "confirmedByName": { "type": "string", "maxLength": 120 },
+        "confirmedAt": { "type": "string", "format": "date-time" },
+        "rejectionReason": { "type": "string", "maxLength": 400 },
+        "linkedCashTxnId": { "type": "string", "maxLength": 40 },
+        "notes": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["paymentId", "sourceKey", "patientKey", "patientName", "chargeAmount", "discount", "totalAmount", "amount", "paymentMethod", "paymentDate", "status", "submittedByEmail", "submittedByName", "submittedByRole", "createdAt", "updatedAt"]
+    },
+    "Visit": {
+      "title": "Visit",
+      "description": "Walk-in or online clinic visit linking patient, doctor, estimate, and final bill.",
+      "type": "object",
+      "properties": {
+        "visitId": { "type": "string", "maxLength": 40 },
+        "visitSource": { "type": "string", "enum": ["WALK-IN", "ONLINE"] },
+        "visitDate": { "type": "string", "maxLength": 10 },
+        "visitTime": { "type": "string", "maxLength": 16 },
+        "patientKey": { "type": "string", "maxLength": 64 },
+        "patientIdCode": { "type": "string", "maxLength": 32 },
+        "patientName": { "type": "string", "maxLength": 120 },
+        "patientPhone": { "type": "string", "maxLength": 24 },
+        "doctorId": { "type": "string", "maxLength": 128 },
+        "doctorName": { "type": "string", "maxLength": 120 },
+        "chiefComplaint": { "type": "string", "maxLength": 600 },
+        "diagnosis": { "type": "string", "maxLength": 600 },
+        "treatmentSummary": { "type": "string", "maxLength": 800 },
+        "estimateId": { "type": "string", "maxLength": 128 },
+        "estimateNumber": { "type": "string", "maxLength": 40 },
+        "billMemoId": { "type": "string", "maxLength": 128 },
+        "billNumber": { "type": "string", "maxLength": 40 },
+        "memoNumber": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["checked-in", "examining", "estimated", "billed", "completed", "cancelled"] },
+        "createdByEmail": { "type": "string", "maxLength": 160 },
+        "createdByName": { "type": "string", "maxLength": 120 },
+        "createdByRole": { "type": "string", "enum": ["admin", "doctor", "employee", "staff"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["visitId", "visitSource", "visitDate", "visitTime", "patientKey", "patientName", "status", "createdByEmail", "createdByName", "createdByRole", "createdAt", "updatedAt"]
+    },
+    "TreatmentEstimate": {
+      "title": "TreatmentEstimate",
+      "description": "Pre-treatment cost estimate strictly separated from final bills and confirmed income.",
+      "type": "object",
+      "properties": {
+        "estimateNumber": { "type": "string", "maxLength": 40 },
+        "estimateDate": { "type": "string", "maxLength": 10 },
+        "patientKey": { "type": "string", "maxLength": 64 },
+        "patientName": { "type": "string", "maxLength": 120 },
+        "items": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "discount": { "type": "number" },
+        "additionalCharges": { "type": "number" },
+        "grandTotal": { "type": "number" },
+        "advancePlanned": { "type": "number" },
+        "remainingEstimated": { "type": "number" },
+        "status": { "type": "string", "enum": ["draft", "shared", "approved", "converted", "cancelled"] },
+        "createdByEmail": { "type": "string", "maxLength": 160 },
+        "createdByName": { "type": "string", "maxLength": 120 },
+        "createdByRole": { "type": "string", "enum": ["admin", "doctor", "employee", "staff"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["estimateNumber", "estimateDate", "patientKey", "patientName", "items", "subtotal", "discount", "additionalCharges", "grandTotal", "advancePlanned", "remainingEstimated", "status", "createdByEmail", "createdByName", "createdByRole", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/appointments/{appointmentId}": {
+      "schema": { "$ref": "#/entities/Appointment" },
+      "description": "Public write-only appointment requests; read/update restricted to verified clinic staff, admin, assigned doctor, or owning patient UID."
+    },
+    "/appointmentSlots/{slotKey}": {
+      "schema": { "$ref": "#/entities/AppointmentSlot" },
+      "description": "Non-PII atomic slot locks preventing double booking."
+    },
+    "/appointmentLookups/{lookupKey}": {
+      "schema": { "$ref": "#/entities/AppointmentLookup" },
+      "description": "Privacy-safe non-listable lookup records keyed by SHA-256 hash of refId:normalizedPhone."
+    },
+    "/doctorSchedules/{doctorId}": {
+      "schema": { "$ref": "#/entities/DoctorSchedule" },
+      "description": "Doctor working days, hours, breaks, holidays, and daily slot caps."
+    },
+    "/clinicalNotes/{noteId}": {
+      "schema": { "$ref": "#/entities/ClinicalNote" },
+      "description": "Private clinical notes readable strictly by Admin or authoring assigned Doctor."
+    },
+    "/patients/{patientId}": {
+      "schema": { "$ref": "#/entities/PatientRecord" },
+      "description": "Clinic-managed patient directory accessible to Staff/Admin and assigned Doctors."
+    },
+    "/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Role- and doctor-scoped clinic notifications with real-time delivery and deep links."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable security and activity log readable only by Admin."
+    },
+    "/clinicSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/ClinicSetting" },
+      "description": "Publicly readable clinic schedule and announcement settings managed by Admin."
+    },
+    "/patientNotes/{noteId}": {
+      "schema": { "$ref": "#/entities/PatientNote" },
+      "description": "Private medical history notes accessible strictly by owning patient UID."
+    },
+    "/doctors/{doctorId}": {
+      "schema": { "$ref": "#/entities/Doctor" },
+      "description": "Doctor profiles publicly readable when active and manageable by clinic staff."
+    },
+    "/feeItems/{feeId}": {
+      "schema": { "$ref": "#/entities/FeeItem" },
+      "description": "Treatment fee guide entries publicly readable when active and manageable by clinic staff."
+    },
+    "/dentalInstruments/{instrumentId}": {
+      "schema": { "$ref": "#/entities/DentalInstrument" },
+      "description": "Dental instrument catalog entries publicly readable when active and manageable by clinic staff."
+    },
+    "/dentalMedicines/{medicineId}": {
+      "schema": { "$ref": "#/entities/DentalMedicine" },
+      "description": "Educational dental medicine records publicly readable when active and manageable by clinic staff."
+    },
+    "/treatments/{treatmentId}": {
+      "schema": { "$ref": "#/entities/TreatmentItem" },
+      "description": "Detailed treatment entries publicly readable when active and manageable by clinic staff."
+    },
+    "/galleryItems/{galleryId}": {
+      "schema": { "$ref": "#/entities/GalleryItem" },
+      "description": "Clinic gallery images publicly readable when active and manageable by clinic staff."
+    },
+    "/imageAssets/{imageId}": {
+      "schema": { "$ref": "#/entities/ImageAsset" },
+      "description": "Master unique image asset registry readable publicly when active and manageable by clinic staff."
+    },
+    "/staffRoles/{staffEmail}": {
+      "schema": { "$ref": "#/entities/StaffRole" },
+      "description": "Role-based access records keyed by lowercase verified email."
+    },
+    "/accountVerifications/{emailId}": {
+      "schema": { "$ref": "#/entities/AccountVerification" },
+      "description": "Identity verification requests reviewed strictly by Admin."
+    },
+    "/rolePermissions/{roleKey}": {
+      "schema": { "$ref": "#/entities/RolePermission" },
+      "description": "Admin-managed role permission configuration."
+    },
+    "/prescriptions/{rxId}/revisions/{revId}": {
+      "schema": { "$ref": "#/entities/PrescriptionRevision" },
+      "description": "Append-only audit trail snapshots for edited prescriptions."
+    },
+    "/dynamicOptions/{optionId}": {
+      "schema": { "$ref": "#/entities/DynamicOption" },
+      "description": "Admin-managed configurable dropdown options and custom fields."
+    },
+    "/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/Expense" },
+      "description": "Admin-only clinic operating expenses."
+    },
+    "/counters/{counterId}": {
+      "schema": { "$ref": "#/entities/Counter" },
+      "description": "Monotonic transaction counters for sequential VDC-MEMO-XXXX and VDC-CSH-XXXX numbering."
+    },
+    "/cashbookEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/CashbookEntry" },
+      "description": "Immutable append-only financial cashbook ledger entries accessible to Admin and permitted Employees."
+    },
+    "/memos/{memoId}": {
+      "schema": { "$ref": "#/entities/Memo" },
+      "description": "Role-scoped clinic memos with clinical confidentiality enforcement."
+    },
+    "/paymentRecords/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentRecord" },
+      "description": "Pending and Admin-confirmed payment records with duplicate-proof confirmation audit trail."
+    },
+    "/visits/{visitId}": {
+      "schema": { "$ref": "#/entities/Visit" },
+      "description": "Walk-in and online clinic visit records linking patient, doctor, estimate, and final bill."
+    },
+    "/estimates/{estimateId}": {
+      "schema": { "$ref": "#/entities/TreatmentEstimate" },
+      "description": "Separate treatment cost estimates excluded from billed revenue until converted to a Final Bill."
+    }
+  }
+}
